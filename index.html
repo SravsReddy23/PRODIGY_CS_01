@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Caesar Cipher Visualizer | Prodigy Infotech</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    background:linear-gradient(120deg,#0f2027,#203a43,#2c5364);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:white;
+    overflow:hidden;
+}
+
+/* Animated soft background glow */
+body::before{
+    content:"";
+    position:absolute;
+    width:600px;
+    height:600px;
+    background:radial-gradient(circle,#00c6ff33,transparent 70%);
+    top:-200px;
+    left:-200px;
+    animation:float 12s infinite alternate ease-in-out;
+}
+
+body::after{
+    content:"";
+    position:absolute;
+    width:500px;
+    height:500px;
+    background:radial-gradient(circle,#0072ff33,transparent 70%);
+    bottom:-200px;
+    right:-200px;
+    animation:float 15s infinite alternate-reverse ease-in-out;
+}
+
+@keyframes float{
+    from{transform:translateY(0px);}
+    to{transform:translateY(40px);}
+}
+
+.wrapper{
+    width:95%;
+    max-width:1100px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(20px);
+    padding:35px;
+    border-radius:20px;
+    box-shadow:0 25px 60px rgba(0,0,0,0.5);
+    position:relative;
+    z-index:2;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:30px;
+    font-weight:600;
+    letter-spacing:1px;
+    color:#00c6ff;
+}
+
+.container{
+    display:flex;
+    gap:25px;
+}
+
+.box{
+    flex:1;
+    background:rgba(255,255,255,0.12);
+    padding:25px;
+    border-radius:15px;
+    min-height:350px;
+    overflow:auto;
+    box-shadow:0 10px 30px rgba(0,0,0,0.3);
+}
+
+.box h2{
+    margin-bottom:15px;
+    border-bottom:1px solid rgba(255,255,255,0.3);
+    padding-bottom:8px;
+    font-weight:500;
+}
+
+textarea,input{
+    width:100%;
+    padding:12px;
+    border-radius:8px;
+    border:none;
+    margin-bottom:15px;
+    font-size:15px;
+    background:rgba(255,255,255,0.9);
+    color:black;
+}
+
+textarea{
+    height:120px;
+    resize:none;
+}
+
+.buttons{
+    display:flex;
+    justify-content:space-between;
+}
+
+button{
+    width:48%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.encrypt{
+    background:#0072ff;
+    color:white;
+}
+
+.decrypt{
+    background:#00c6ff;
+    color:white;
+}
+
+button:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+}
+
+.step{
+    background:rgba(0,0,0,0.4);
+    padding:8px;
+    margin-bottom:8px;
+    border-radius:6px;
+    animation:fadeIn 0.4s ease forwards;
+    font-size:14px;
+}
+
+.result{
+    margin-top:15px;
+    padding:12px;
+    background:rgba(0,0,0,0.6);
+    border-radius:8px;
+    font-weight:bold;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+    <h1>Caesar Cipher Visualizer</h1>
+
+    <div class="container">
+
+        <!-- LEFT BOX -->
+        <div class="box">
+            <h2>Input</h2>
+            <textarea id="message" placeholder="Enter your message..."></textarea>
+            <input type="number" id="shift" placeholder="Enter shift value (e.g., 3)">
+            
+            <div class="buttons">
+                <button class="encrypt" onclick="processCipher(true)">Encrypt</button>
+                <button class="decrypt" onclick="processCipher(false)">Decrypt</button>
+            </div>
+        </div>
+
+        <!-- RIGHT BOX -->
+        <div class="box">
+            <h2>Transformation Process</h2>
+            <div id="steps"></div>
+            <div class="result" id="finalResult"></div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function processCipher(isEncrypt){
+    let text = document.getElementById("message").value;
+    let shift = parseInt(document.getElementById("shift").value);
+    let stepsDiv = document.getElementById("steps");
+    let resultDiv = document.getElementById("finalResult");
+
+    stepsDiv.innerHTML="";
+    resultDiv.innerHTML="";
+
+    if(isNaN(shift)){
+        alert("Please enter valid shift value!");
+        return;
+    }
+
+    if(!isEncrypt){
+        shift = -shift;
+    }
+
+    let result="";
+
+    for(let i=0;i<text.length;i++){
+        let char = text[i];
+        let transformed = char;
+
+        if(char.match(/[a-z]/i)){
+            let code = text.charCodeAt(i);
+
+            if(code>=65 && code<=90){
+                transformed = String.fromCharCode(((code-65+shift)%26+26)%26+65);
+            }
+            else if(code>=97 && code<=122){
+                transformed = String.fromCharCode(((code-97+shift)%26+26)%26+97);
+            }
+
+            let stepBox = document.createElement("div");
+            stepBox.className="step";
+            stepBox.innerHTML = 
+                `<b>${char}</b> ➜ (${char.charCodeAt(0)} + ${shift}) ➜ <b>${transformed}</b>`;
+            stepsDiv.appendChild(stepBox);
+        }
+
+        result += transformed;
+    }
+
+    resultDiv.innerHTML = 
+        (isEncrypt ? "Encrypted Text: " : "Decrypted Text: ") + result;
+}
+</script>
+
+</body>
+</html>
